@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Апекс - запись на картинг</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Картинг-центр</p>
+          <h1>Апекс</h1>
+        </div>
+        <div class="status-pill" id="connectionStatus">API mock</div>
+      </header>
+
+      <section class="summary">
+        <div>
+          <span class="summary-label">Адрес</span>
+          <strong>Южная трасса, 18</strong>
+        </div>
+        <div>
+          <span class="summary-label">Место сбора</span>
+          <strong>Пит-лейн у стойки регистрации</strong>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Основные разделы">
+        <button class="tab active" type="button" data-tab="slots">Слоты</button>
+        <button class="tab" type="button" data-tab="bookings">Мои записи</button>
+      </nav>
+
+      <section id="slotsView" class="view active" aria-labelledby="slotsTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Ближайшие 7 дней</p>
+            <h2 id="slotsTitle">Свободные заезды</h2>
+          </div>
+          <button class="icon-button" id="resetDataButton" type="button" title="Сбросить демо-данные">↻</button>
+        </div>
+
+        <form class="filters" id="filtersForm">
+          <label>
+            Дата
+            <input type="date" id="dateFilter" />
+          </label>
+          <label>
+            Трасса
+            <select id="trackFilter">
+              <option value="">Все</option>
+              <option value="short">Короткая</option>
+              <option value="long">Длинная</option>
+            </select>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="availableOnlyFilter" checked />
+            Только с местами
+          </label>
+        </form>
+
+        <div id="slotsList" class="slots-list"></div>
+      </section>
+
+      <section id="bookingsView" class="view" aria-labelledby="bookingsTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Клиент</p>
+            <h2 id="bookingsTitle">Мои записи</h2>
+          </div>
+        </div>
+        <div id="bookingsList" class="bookings-list"></div>
+      </section>
+    </main>
+
+    <dialog id="bookingDialog" class="booking-dialog">
+      <form id="bookingForm" method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">Новая запись</p>
+            <h3 id="bookingSlotTitle">Заезд</h3>
+          </div>
+          <button class="icon-button" value="cancel" type="submit" title="Закрыть">×</button>
+        </div>
+        <input type="hidden" id="selectedSlotId" />
+        <label>
+          Имя
+          <input id="customerName" required value="Иван" maxlength="40" />
+        </label>
+        <label>
+          Телефон
+          <input id="customerPhone" required value="+7 900 000-00-00" maxlength="24" />
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="equipmentNeeded" checked />
+          Нужна экипировка напрокат
+        </label>
+        <p class="price-note" id="bookingPrice"></p>
+        <menu class="dialog-actions">
+          <button class="secondary-button" value="cancel" type="submit">Отмена</button>
+          <button class="primary-button" id="confirmBookingButton" value="default" type="button">Записаться</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+

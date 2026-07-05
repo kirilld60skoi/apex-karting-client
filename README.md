@@ -34,6 +34,7 @@ npm test
 
 - `docs/01-requirements.md` - MVP требования, user stories, сценарии.
 - `docs/02-architecture.md` - архитектурный план и схема данных/API.
+- `docs/03-ai-prompts.md` - журнал промптов для работы с ИИ.
 - `docs/tasks/` - документы по задачам.
 - `docs/bugs/` - документы по найденным и исправленным багам.
 - `docs/04-test-cases.md` - тест-кейсы.

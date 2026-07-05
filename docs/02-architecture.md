@@ -44,6 +44,7 @@ flowchart LR
   "basePrice": 1400,
   "rentalPrice": 250,
   "availableSeats": 5,
+  "availableRentalSets": 5,
   "rentalHelmetsFree": 5,
   "rentalBalaclavasFree": 5,
   "status": "available"
@@ -64,6 +65,8 @@ flowchart LR
 ```
 
 Успех: `201 Created`.
+
+Ошибка валидации: `400 Bad Request`, если не переданы имя или телефон.
 
 Конфликт: `409 Conflict`, если мест нет, слот отменен или прокатная экипировка закончилась.
 
@@ -95,6 +98,7 @@ erDiagram
     number freeKarts
     number rentalHelmetsFree
     number rentalBalaclavasFree
+    number availableRentalSets
     number basePrice
     number rentalPrice
   }
@@ -129,4 +133,3 @@ erDiagram
 ```text
 Предложи архитектурный план и схему данных/API для MVP клиентского приложения записи на заезды в картинг-центр. Учитывай, что расписание, маршалы и атомарная проверка брони уже реализованы в существующем backend.
 ```
-

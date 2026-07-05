@@ -28,6 +28,46 @@ test("createBooking rejects slot when no rental equipment is left", () => {
   assert.equal(result.status, 409);
 });
 
+test("createBooking accounts for already reserved rental equipment", () => {
+  const api = createMemoryApi(createSeedData(baseDate));
+
+  for (let index = 0; index < 7; index += 1) {
+    const result = api.createBooking({
+      slotId: "slot-long-1",
+      customerName: `Клиент ${index}`,
+      phone: `+7 900 000-00-0${index}`,
+      equipmentNeeded: true
+    });
+    assert.equal(result.ok, true);
+  }
+
+  const slotBeforeConflict = api.getSlots({ now: baseDate }).find((slot) => slot.id === "slot-long-1");
+  const conflict = api.createBooking({
+    slotId: "slot-long-1",
+    customerName: "Мария",
+    phone: "+7 900 000-00-99",
+    equipmentNeeded: true
+  });
+
+  assert.equal(slotBeforeConflict.availableSeats, 5);
+  assert.equal(slotBeforeConflict.availableRentalSets, 0);
+  assert.equal(conflict.ok, false);
+  assert.equal(conflict.status, 409);
+});
+
+test("createBooking validates required customer contacts", () => {
+  const api = createMemoryApi(createSeedData(baseDate));
+  const result = api.createBooking({
+    slotId: "slot-short-1",
+    customerName: " ",
+    phone: "",
+    equipmentNeeded: false
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 400);
+});
+
 test("createBooking decreases available seats through confirmed booking occupancy", () => {
   const api = createMemoryApi(createSeedData(baseDate));
   const before = api.getSlots({ now: baseDate }).find((slot) => slot.id === "slot-short-1");

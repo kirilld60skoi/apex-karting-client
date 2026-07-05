@@ -55,15 +55,27 @@ export function createApi(storage = makeMemoryStorage()) {
     return data.bookings.filter((booking) => booking.slotId === slotId && booking.status === "confirmed").length;
   }
 
+  function getRentalOccupancy(data, slotId) {
+    return data.bookings.filter(
+      (booking) => booking.slotId === slotId && booking.status === "confirmed" && booking.equipmentNeeded
+    ).length;
+  }
+
   function getAvailableSeats(data, slot) {
     const capacity = Math.min(slot.freeKarts, slot.track.maxDrivers);
     return Math.max(0, capacity - getSlotOccupancy(data, slot.id));
+  }
+
+  function getAvailableRentalSets(data, slot) {
+    const occupied = getRentalOccupancy(data, slot.id);
+    return Math.max(0, Math.min(slot.rentalHelmetsFree, slot.rentalBalaclavasFree) - occupied);
   }
 
   function enrichSlot(data, slot) {
     return {
       ...slot,
       availableSeats: slot.status === "available" ? getAvailableSeats(data, slot) : 0,
+      availableRentalSets: slot.status === "available" ? getAvailableRentalSets(data, slot) : 0,
       date: toISODate(new Date(slot.startsAt))
     };
   }
@@ -110,6 +122,12 @@ export function createApi(storage = makeMemoryStorage()) {
     createBooking(payload) {
       const data = load();
       const slot = data.slots.find((item) => item.id === payload.slotId);
+      const customerName = String(payload.customerName || "").trim();
+      const phone = String(payload.phone || "").trim();
+
+      if (!customerName || !phone) {
+        return { ok: false, status: 400, error: "Укажите имя и телефон" };
+      }
 
       if (!slot || slot.status !== "available") {
         return { ok: false, status: 409, error: "Слот недоступен для записи" };
@@ -119,15 +137,15 @@ export function createApi(storage = makeMemoryStorage()) {
         return { ok: false, status: 409, error: "Свободные карты закончились" };
       }
 
-      if (payload.equipmentNeeded && (slot.rentalHelmetsFree < 1 || slot.rentalBalaclavasFree < 1)) {
+      if (payload.equipmentNeeded && getAvailableRentalSets(data, slot) < 1) {
         return { ok: false, status: 409, error: "Прокатная экипировка закончилась" };
       }
 
       const booking = {
         id: `booking-${Date.now()}-${Math.random().toString(16).slice(2)}`,
         slotId: slot.id,
-        customerName: payload.customerName.trim(),
-        phone: payload.phone.trim(),
+        customerName,
+        phone,
         equipmentNeeded: Boolean(payload.equipmentNeeded),
         status: "confirmed",
         createdAt: new Date().toISOString()
@@ -206,4 +224,3 @@ export function createApi(storage = makeMemoryStorage()) {
 export function createMemoryApi(initialData = createSeedData()) {
   return createApi(makeMemoryStorage(initialData));
 }
-

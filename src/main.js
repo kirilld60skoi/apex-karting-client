@@ -22,6 +22,12 @@ const elements = {
   equipmentNeeded: document.querySelector("#equipmentNeeded"),
   bookingPrice: document.querySelector("#bookingPrice"),
   confirmBookingButton: document.querySelector("#confirmBookingButton"),
+  ratingDialog: document.querySelector("#ratingDialog"),
+  ratingForm: document.querySelector("#ratingForm"),
+  ratingBookingTitle: document.querySelector("#ratingBookingTitle"),
+  ratingBookingId: document.querySelector("#ratingBookingId"),
+  ratingComment: document.querySelector("#ratingComment"),
+  confirmRatingButton: document.querySelector("#confirmRatingButton"),
   resetDataButton: document.querySelector("#resetDataButton"),
   toast: document.querySelector("#toast")
 };
@@ -66,6 +72,7 @@ function getSlotFilters() {
 function slotCard(slot) {
   const total = slot.basePrice + slot.rentalPrice;
   const disabled = slot.availableSeats < 1;
+  const rentalText = slot.availableRentalSets > 0 ? `${slot.availableRentalSets} комплектов` : "прокат закончился";
   return `
     <article class="slot-card">
       <div class="slot-main">
@@ -79,6 +86,7 @@ function slotCard(slot) {
       <div class="slot-meta">
         <span>Заезд ${formatMoney(slot.basePrice)}</span>
         <span>Экипировка +${formatMoney(slot.rentalPrice)}</span>
+        <span>Прокат: ${rentalText}</span>
       </div>
       <button class="primary-button" data-book-slot="${slot.id}" ${disabled ? "disabled" : ""}>Записаться</button>
     </article>
@@ -158,6 +166,8 @@ function openBookingDialog(slotId) {
 }
 
 function createBooking() {
+  if (!elements.bookingForm.reportValidity()) return;
+
   const slot = slots.find((item) => item.id === elements.selectedSlotId.value);
   const result = api.createBooking({
     slotId: elements.selectedSlotId.value,
@@ -177,12 +187,24 @@ function createBooking() {
   showToast(`Запись создана: ${slot.track.name} трасса`);
 }
 
-function handleRating(bookingId) {
-  const rating = window.prompt("Оценка маршалу от 1 до 5", "5");
-  if (!rating) return;
-  const comment = window.prompt("Комментарий, если хотите", "") || "";
+function openRatingDialog(bookingId) {
+  const booking = api.getBookings().find((item) => item.id === bookingId);
+  if (!booking || !booking.slot) return;
+
+  elements.ratingBookingId.value = bookingId;
+  elements.ratingBookingTitle.textContent = `Маршал ${booking.slot.marshal.name}`;
+  elements.ratingComment.value = "";
+  elements.ratingForm.elements.marshalRating.value = "5";
+  elements.ratingDialog.showModal();
+}
+
+function submitRating() {
+  const bookingId = elements.ratingBookingId.value;
+  const rating = elements.ratingForm.elements.marshalRating.value;
+  const comment = elements.ratingComment.value;
   const result = api.rateMarshal(bookingId, Number(rating), comment);
   showToast(result.ok ? "Спасибо за оценку" : result.error);
+  if (result.ok) elements.ratingDialog.close();
   renderBookings();
 }
 
@@ -217,8 +239,10 @@ elements.bookingsList.addEventListener("click", (event) => {
     renderBookings();
   }
 
-  if (rateButton) handleRating(rateButton.dataset.rateBooking);
+  if (rateButton) openRatingDialog(rateButton.dataset.rateBooking);
 });
+
+elements.confirmRatingButton.addEventListener("click", submitRating);
 
 elements.resetDataButton.addEventListener("click", () => {
   api.reset();
@@ -233,4 +257,3 @@ elements.resetDataButton.addEventListener("click", () => {
 elements.dateFilter.min = toISODate(new Date());
 renderSlots();
 renderBookings();
-

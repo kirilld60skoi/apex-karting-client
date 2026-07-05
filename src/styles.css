@@ -165,7 +165,8 @@ label {
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   min-height: 42px;
   border: 1px solid var(--line);
@@ -173,6 +174,10 @@ select {
   padding: 9px 10px;
   background: #fff;
   color: var(--ink);
+}
+
+textarea {
+  resize: vertical;
 }
 
 .checkbox {
@@ -310,6 +315,37 @@ select {
   padding: 0;
 }
 
+.rating-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rating-options label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--track);
+}
+
+.rating-options input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rating-options label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
 .price-note {
   margin: 0;
   color: var(--green);
@@ -346,4 +382,3 @@ select {
     font-size: 36px;
   }
 }
-

@@ -104,8 +104,35 @@
       </form>
     </dialog>
 
+    <dialog id="ratingDialog" class="booking-dialog">
+      <form id="ratingForm" method="dialog">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">Обратная связь</p>
+            <h3 id="ratingBookingTitle">Оценка маршала</h3>
+          </div>
+          <button class="icon-button" value="cancel" type="submit" title="Закрыть">×</button>
+        </div>
+        <input type="hidden" id="ratingBookingId" />
+        <fieldset class="rating-options" aria-label="Оценка маршала">
+          <label><input type="radio" name="marshalRating" value="1" />1</label>
+          <label><input type="radio" name="marshalRating" value="2" />2</label>
+          <label><input type="radio" name="marshalRating" value="3" />3</label>
+          <label><input type="radio" name="marshalRating" value="4" />4</label>
+          <label><input type="radio" name="marshalRating" value="5" checked />5</label>
+        </fieldset>
+        <label>
+          Комментарий
+          <textarea id="ratingComment" rows="3" maxlength="180" placeholder="Что понравилось или что улучшить"></textarea>
+        </label>
+        <menu class="dialog-actions">
+          <button class="secondary-button" value="cancel" type="submit">Отмена</button>
+          <button class="primary-button" id="confirmRatingButton" value="default" type="button">Отправить</button>
+        </menu>
+      </form>
+    </dialog>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
-
